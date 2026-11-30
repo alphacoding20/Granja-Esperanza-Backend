@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,7 +56,7 @@ public class MantenimientoMapper {
         return new MantenimientoResponse(
                 entity.getId(),
                 equipoMapper.toResponse(entity.getEquipo()),
-                entity.getFecha(),
+                entity.getFecha().withOffsetSameInstant(ZoneOffset.ofHours(-5)),
                 entity.getTipo(),
                 entity.getDescripcion(),
                 entity.getHorasAlMantenimiento(),
