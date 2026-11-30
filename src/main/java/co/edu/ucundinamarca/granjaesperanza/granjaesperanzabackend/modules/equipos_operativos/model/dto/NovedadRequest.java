@@ -3,10 +3,12 @@ package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equi
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-public record NovedadRequest (
+import java.util.List;
 
+public record NovedadRequest (
         @NotNull(message = "El id del registro es obligatorio")
         Integer idRegistroUso,
         @NotBlank(message = "La descripción es obligatoria")
-        String descripcion
+        String descripcion,
+        List<String> urlsImagenes
 ){}

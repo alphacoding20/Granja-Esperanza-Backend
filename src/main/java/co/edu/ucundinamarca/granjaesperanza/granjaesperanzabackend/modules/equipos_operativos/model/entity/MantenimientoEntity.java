@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "mantenimiento")
@@ -39,4 +41,7 @@ public class MantenimientoEntity {
     @Column(name = "horas_al_mantenimiento", precision = 7, scale = 1)
     @Builder.Default
     private BigDecimal horasAlMantenimiento = BigDecimal.valueOf(0.0);
+
+    @OneToMany(mappedBy = "mantenimiento", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ImagenMantenimientoEntity> imagenes = new ArrayList<>();
 }

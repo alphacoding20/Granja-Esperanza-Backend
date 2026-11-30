@@ -8,15 +8,16 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 
 public record MantenimientoRequest (
         @NotNull(message = "El id del equipo es obligatorio")
         Integer idEquipo,
         OffsetDateTime fecha,
-        @NotBlank(message = "El tipo es obligatorio")
-        @Size(max = 20)
+        @NotNull(message = "El tipo es obligatorio")
         TipoMantenimiento tipo,
         @NotBlank(message = "La descripción es obligatoria")
         String descripcion,
-        BigDecimal horasAlMantenimiento
+        BigDecimal horasAlMantenimiento,
+        List<String> urlsImagenes
 ){}

@@ -1,9 +1,6 @@
 package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.service;
 
-import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.DevolucionEquipoRequest;
-import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.PrestamoEquipoRequest;
-import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.RegistroUsoManualRequest;
-import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.RegistroUsoResponse;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.*;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.*;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.mapper.RegistroUsoMapper;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.repository.*;
@@ -40,10 +37,11 @@ public class RegistroUsoService {
         entity.setEquipo(equipo);
 
         calcularHoras(entity);
-
         acumularHorasEnEquipo(equipo, entity.getTotalHoras());
-
         equipoJpaRepository.save(equipo);
+
+        procesarNovedadSiExiste(request.novedad(), entity);
+
         RegistroUsoEntity guardado = registroUsoJpaRepository.save(entity);
 
         return registroUsoMapper.toResponse(guardado);
@@ -87,13 +85,14 @@ public class RegistroUsoService {
         calcularHoras(registro);
 
         EquipoEntity equipo = registro.getEquipo();
-
         acumularHorasEnEquipo(equipo, registro.getTotalHoras());
 
         if (equipo != null) {
             equipo.setDisponible(true);
             equipoJpaRepository.save(equipo);
         }
+
+        procesarNovedadSiExiste(request.novedad(), registro);
 
         RegistroUsoEntity actualizado = registroUsoJpaRepository.save(registro);
 
@@ -124,6 +123,28 @@ public class RegistroUsoService {
 
             equipo.setHorasAcumuladas(horasAcumuladasActuales.add(totalHoras));
             equipo.setHorasTotales(horasTotalesActuales.add(totalHoras));
+        }
+    }
+
+    private void procesarNovedadSiExiste(NovedadDesdeRegistroRequest novedadRequest, RegistroUsoEntity registro) {
+        if (novedadRequest == null) {
+            return;
+        }
+
+        NovedadEntity novedad = new NovedadEntity();
+        novedad.setDescripcion(novedadRequest.descripcion());
+
+        novedad.setRegistroUso(registro);
+        registro.setNovedad(novedad);
+
+        if (novedadRequest.urlsImagenes() != null && !novedadRequest.urlsImagenes().isEmpty()) {
+            for (String url : novedadRequest.urlsImagenes()) {
+                ImagenNovedadEntity imagen = new ImagenNovedadEntity();
+                imagen.setUrl(url);
+
+                imagen.setNovedad(novedad);
+                novedad.getImagenes().add(imagen);
+            }
         }
     }
 

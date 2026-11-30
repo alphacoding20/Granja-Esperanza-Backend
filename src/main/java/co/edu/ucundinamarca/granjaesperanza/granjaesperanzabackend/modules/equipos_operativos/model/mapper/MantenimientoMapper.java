@@ -1,15 +1,23 @@
 package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.mapper;
 
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.ImagenMantenimientoResponse;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.MantenimientoRequest;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.MantenimientoResponse;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.MantenimientoEntity;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
+@RequiredArgsConstructor
 public class MantenimientoMapper {
+
+    private final EquipoMapper equipoMapper;
+    private final ImagenMantenimientoMapper imagenMantenimientoMapper;
 
     public MantenimientoEntity toEntity(MantenimientoRequest request) {
         if (request == null) {
@@ -20,7 +28,11 @@ public class MantenimientoMapper {
         entity.setFecha(request.fecha() != null ? request.fecha() : OffsetDateTime.now());
         entity.setTipo(request.tipo());
         entity.setDescripcion(request.descripcion());
-        entity.setHorasAlMantenimiento(request.horasAlMantenimiento() != null ? request.horasAlMantenimiento() : BigDecimal.valueOf(0.0));
+        entity.setHorasAlMantenimiento(
+                request.horasAlMantenimiento() != null
+                        ? request.horasAlMantenimiento()
+                        : BigDecimal.valueOf(0.0)
+        );
 
         return entity;
     }
@@ -30,12 +42,24 @@ public class MantenimientoMapper {
             return null;
         }
 
+        List<ImagenMantenimientoResponse> imagenesResponse = new ArrayList<>();
+        if (entity.getImagenes() != null) {
+            for (var imagen : entity.getImagenes()) {
+                ImagenMantenimientoResponse response = imagenMantenimientoMapper.toResponse(imagen);
+                if (response != null) {
+                    imagenesResponse.add(response);
+                }
+            }
+        }
+
         return new MantenimientoResponse(
                 entity.getId(),
-                entity.getEquipo(),
+                equipoMapper.toResponse(entity.getEquipo()),
                 entity.getFecha(),
                 entity.getTipo(),
-                entity.getDescripcion()
+                entity.getDescripcion(),
+                entity.getHorasAlMantenimiento(),
+                imagenesResponse
         );
     }
 
@@ -47,6 +71,10 @@ public class MantenimientoMapper {
         entity.setFecha(request.fecha() != null ? request.fecha() : entity.getFecha());
         entity.setTipo(request.tipo());
         entity.setDescripcion(request.descripcion());
-        entity.setHorasAlMantenimiento(request.horasAlMantenimiento() != null ? request.horasAlMantenimiento() : entity.getHorasAlMantenimiento());
+        entity.setHorasAlMantenimiento(
+                request.horasAlMantenimiento() != null
+                        ? request.horasAlMantenimiento()
+                        : entity.getHorasAlMantenimiento()
+        );
     }
 }

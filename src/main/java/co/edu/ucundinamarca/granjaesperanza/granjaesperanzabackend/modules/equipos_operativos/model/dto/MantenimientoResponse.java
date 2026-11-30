@@ -3,12 +3,16 @@ package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equi
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.EquipoEntity;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.TipoMantenimiento;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 
 public record MantenimientoResponse (
         Integer id,
-        EquipoEntity idEquipo,
+        EquipoResponse equipo,
         OffsetDateTime fecha,
         TipoMantenimiento tipo,
-        String descripcion
+        String descripcion,
+        BigDecimal horasAlMantenimiento,
+        List<ImagenMantenimientoResponse> imagenes
 ){}

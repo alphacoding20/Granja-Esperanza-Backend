@@ -22,5 +22,6 @@ public record RegistroUsoManualRequest(
         @NotNull(message = "La hora de finalización es obligatoria")
         LocalTime horaFin,
         BigDecimal horasInactivo,
-        BigDecimal usoCombustible
+        BigDecimal usoCombustible,
+        NovedadDesdeRegistroRequest novedad
 ){}

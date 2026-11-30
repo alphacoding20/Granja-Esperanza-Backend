@@ -4,5 +4,6 @@ import java.math.BigDecimal;
 
 public record DevolucionEquipoRequest(
         BigDecimal horasInactivo,
-        BigDecimal usoCombustible
+        BigDecimal usoCombustible,
+        NovedadDesdeRegistroRequest novedad
 ) {}
