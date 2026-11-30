@@ -1,5 +1,6 @@
 package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.controller;
 
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.model.dto.DevolucionPrestamoRequest;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.model.dto.PrestamoEstudiantilRequest;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.model.dto.PrestamoEstudiantilResponse;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.service.PrestamoEstudiantilService;
@@ -19,9 +20,17 @@ public class PrestamoEstudiantilController {
     private final PrestamoEstudiantilService prestamoEstudiantilService;
 
     @PostMapping
-    public ResponseEntity<PrestamoEstudiantilResponse> crearPrestamoEstudiantil(@RequestBody @Valid PrestamoEstudiantilRequest request) {
+    public ResponseEntity<PrestamoEstudiantilResponse> realizarPrestamoEstudiantil(@RequestBody @Valid PrestamoEstudiantilRequest request) {
         PrestamoEstudiantilResponse response = prestamoEstudiantilService.crearPrestamoEstudiantil(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/{id}/devolver")
+    public ResponseEntity<PrestamoEstudiantilResponse> realizarDevolucion(
+            @PathVariable Integer id,
+            @RequestBody @Valid DevolucionPrestamoRequest request) {
+        PrestamoEstudiantilResponse response = prestamoEstudiantilService.procesarDevolucion(id, request);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
@@ -33,14 +42,6 @@ public class PrestamoEstudiantilController {
     @GetMapping
     public ResponseEntity<List<PrestamoEstudiantilResponse>> obtenerTodosLosPrestamosEstudiantiles() {
         List<PrestamoEstudiantilResponse> response = prestamoEstudiantilService.obtenerTodosLosPrestamosEstudiantiles();
-        return ResponseEntity.ok(response);
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<PrestamoEstudiantilResponse> actualizarPrestamoEstudiantil(
-            @PathVariable Integer id,
-            @RequestBody @Valid PrestamoEstudiantilRequest request) {
-        PrestamoEstudiantilResponse response = prestamoEstudiantilService.actualizarPrestamoEstudiantil(id, request);
         return ResponseEntity.ok(response);
     }
 

@@ -4,14 +4,14 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "tipo_herramienta")
+@Table(name = "herramienta")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 
-public class TipoHerramientaEntity {
+public class HerramientaEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,6 +20,10 @@ public class TipoHerramientaEntity {
 
     @Column(name = "nombre", nullable = false, length = 50)
     private String nombre;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo", nullable = false, length = 50)
+    private TipoHerramienta tipo;
 
     @Column(name = "cantidad", nullable = false)
     private Integer cantidad;

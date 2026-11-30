@@ -23,9 +23,18 @@ public class DetallePrestamoEntity {
     private PrestamoEstudiantilEntity prestamoEstudiantil;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_tipo_herramienta", referencedColumnName = "id", nullable = false)
-    private TipoHerramientaEntity tipoHerramienta;
+    @JoinColumn(name = "id_herramienta", referencedColumnName = "id", nullable = false)
+    private HerramientaEntity herramienta;
 
-    @Column(name = "cantidad", nullable = false)
-    private Integer cantidad;
+    @Column(name = "cantidad_prestada", nullable = false)
+    @Builder.Default
+    private Integer cantidadPrestada = 0;
+
+    @Column(name = "cantidad_devuelta")
+    @Builder.Default
+    private Integer cantidadDevuelta = 0;
+
+    @Column(name = "cantidad_perdida_danada")
+    @Builder.Default
+    private Integer cantidadPerdidaDanada = 0;
 }

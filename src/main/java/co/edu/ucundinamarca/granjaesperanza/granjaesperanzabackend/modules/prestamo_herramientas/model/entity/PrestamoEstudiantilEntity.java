@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "prestamo_estudiantil")
@@ -20,7 +22,7 @@ public class PrestamoEstudiantilEntity {
     @Column(name = "id")
     private Integer id;
 
-    @Column(name = "cedula", nullable = false, length = 20, unique = true)
+    @Column(name = "cedula", nullable = false, length = 20)
     private String cedula;
 
     @Column(name = "fecha_prestamo", nullable = false)
@@ -33,4 +35,10 @@ public class PrestamoEstudiantilEntity {
 
     @Column(name = "fecha_devolucion")
     private OffsetDateTime fechaDevolucion;
+
+    @OneToMany(mappedBy = "prestamoEstudiantil", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DetallePrestamoEntity> detalles = new ArrayList<>();
+
+    @OneToMany(mappedBy = "prestamoEstudiantil", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<NovedadPrestamoEntity> novedades = new ArrayList<>();
 }
