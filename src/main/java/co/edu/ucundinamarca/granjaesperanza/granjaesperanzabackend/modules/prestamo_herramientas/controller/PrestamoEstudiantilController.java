@@ -6,10 +6,12 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prest
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.service.PrestamoEstudiantilService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -40,8 +42,13 @@ public class PrestamoEstudiantilController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PrestamoEstudiantilResponse>> obtenerTodosLosPrestamosEstudiantiles() {
-        List<PrestamoEstudiantilResponse> response = prestamoEstudiantilService.obtenerTodosLosPrestamosEstudiantiles();
+    public ResponseEntity<List<PrestamoEstudiantilResponse>> obtenerTodosLosPrestamosEstudiantiles(
+            @RequestParam(required = false) String cedula,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+        List<PrestamoEstudiantilResponse> response = prestamoEstudiantilService
+                .obtenerTodosLosPrestamosEstudiantiles(cedula, fecha, fechaInicio, fechaFin);
         return ResponseEntity.ok(response);
     }
 

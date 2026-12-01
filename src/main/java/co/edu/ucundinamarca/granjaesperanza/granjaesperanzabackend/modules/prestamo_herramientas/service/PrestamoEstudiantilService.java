@@ -17,6 +17,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -185,8 +187,51 @@ public class PrestamoEstudiantilService {
         return prestamoEstudiantilMapper.toResponse(entity);
     }
 
-    public List<PrestamoEstudiantilResponse> obtenerTodosLosPrestamosEstudiantiles() {
+    public List<PrestamoEstudiantilResponse> obtenerTodosLosPrestamosEstudiantiles(
+            String cedula,
+            LocalDate fecha,
+            LocalDate fechaInicio,
+            LocalDate fechaFin) {
+
+        OffsetDateTime inicioRango = null;
+        OffsetDateTime finRango = null;
+
+        if (fecha != null) {
+            inicioRango = fecha.atStartOfDay().atOffset(ZONA_COLOMBIA);
+            finRango = fecha.atTime(LocalTime.MAX).atOffset(ZONA_COLOMBIA);
+        } else {
+            if (fechaInicio != null) {
+                inicioRango = fechaInicio.atStartOfDay().atOffset(ZONA_COLOMBIA);
+            }
+            if (fechaFin != null) {
+                finRango = fechaFin.atTime(LocalTime.MAX).atOffset(ZONA_COLOMBIA);
+            }
+        }
+
+        final OffsetDateTime desde = inicioRango;
+        final OffsetDateTime hasta = finRango;
+        final String cedulaLimpia = (cedula != null && !cedula.isBlank()) ? cedula.trim() : null;
+
         return prestamoEstudiantilJpaRepository.findAll().stream()
+                .filter(p -> {
+                    if (cedulaLimpia != null && (p.getCedula() == null || !p.getCedula().equalsIgnoreCase(cedulaLimpia))) {
+                        return false;
+                    }
+
+                    OffsetDateTime fechaCol = p.getFechaPrestamo() != null
+                            ? p.getFechaPrestamo().withOffsetSameInstant(ZONA_COLOMBIA)
+                            : null;
+
+                    if (desde != null && (fechaCol == null || fechaCol.isBefore(desde))) {
+                        return false;
+                    }
+
+                    if (hasta != null && (fechaCol == null || fechaCol.isAfter(hasta))) {
+                        return false;
+                    }
+
+                    return true;
+                })
                 .map(prestamoEstudiantilMapper::toResponse)
                 .toList();
     }
