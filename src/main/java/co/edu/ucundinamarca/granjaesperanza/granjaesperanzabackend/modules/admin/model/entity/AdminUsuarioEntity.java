@@ -18,9 +18,9 @@ public class AdminUsuarioEntity {
     @Column(name = "id")
     private Integer id;
 
-    @Column(name = "usuario", nullable = false, length = 50)
+    @Column(name = "usuario", nullable = false, unique = true, length = 50)
     private String usuario;
 
-    @Column(name = "password", nullable = false, length = 50)
+    @Column(name = "password", nullable = false, length = 255)
     private String password;
 }
