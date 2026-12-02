@@ -4,6 +4,7 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equip
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.*;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.mapper.RegistroUsoMapper;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.repository.*;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.shared.exception.RecursoNoEncontradoException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,10 +28,10 @@ public class RegistroUsoService {
     @Transactional
     public RegistroUsoResponse crearRegistroUso(RegistroUsoManualRequest request) {
         TrabajadorEntity trabajador = trabajadorJpaRepository.findById(request.idTrabajador())
-                .orElseThrow(() -> new RuntimeException("Trabajador no encontrado con ID: " + request.idTrabajador()));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Trabajador no encontrado con ID: " + request.idTrabajador()));
 
         EquipoEntity equipo = equipoJpaRepository.findById(request.idEquipo())
-                .orElseThrow(() -> new RuntimeException("Equipo no encontrado con ID: " + request.idEquipo()));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Equipo no encontrado con ID: " + request.idEquipo()));
 
         RegistroUsoEntity entity = registroUsoMapper.toEntity(request);
         entity.setTrabajador(trabajador);
@@ -50,10 +51,10 @@ public class RegistroUsoService {
     @Transactional
     public RegistroUsoResponse registrarPrestamo(PrestamoEquipoRequest request) {
         TrabajadorEntity trabajador = trabajadorJpaRepository.findById(request.idTrabajador())
-                .orElseThrow(() -> new RuntimeException("Trabajador no encontrado con ID: " + request.idTrabajador()));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Trabajador no encontrado con ID: " + request.idTrabajador()));
 
         EquipoEntity equipo = equipoJpaRepository.findById(request.idEquipo())
-                .orElseThrow(() -> new RuntimeException("Equipo no encontrado con ID: " + request.idEquipo()));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Equipo no encontrado con ID: " + request.idEquipo()));
 
         if (equipo.getDisponible() != null && !equipo.getDisponible()) {
             throw new IllegalStateException("El equipo ya se encuentra en préstamo actualmente.");
@@ -150,7 +151,7 @@ public class RegistroUsoService {
 
     public RegistroUsoResponse consultarRegistroUso(Integer id) {
         RegistroUsoEntity entity = registroUsoJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Registro de uso no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Registro de uso no encontrado con ID: " + id));
         return registroUsoMapper.toResponse(entity);
     }
 
@@ -177,29 +178,9 @@ public class RegistroUsoService {
     }
 
     @Transactional
-    public RegistroUsoResponse actualizarRegistroUso(Integer id, RegistroUsoManualRequest request) {
-        RegistroUsoEntity existente = registroUsoJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Registro de uso no encontrado con ID: " + id));
-
-        TrabajadorEntity trabajador = trabajadorJpaRepository.findById(request.idTrabajador())
-                .orElseThrow(() -> new RuntimeException("Trabajador no encontrado con ID: " + request.idTrabajador()));
-
-        EquipoEntity equipo = equipoJpaRepository.findById(request.idEquipo())
-                .orElseThrow(() -> new RuntimeException("Equipo no encontrado con ID: " + request.idEquipo()));
-
-        registroUsoMapper.updateEntityFromRequest(request, existente);
-        existente.setTrabajador(trabajador);
-        existente.setEquipo(equipo);
-
-        RegistroUsoEntity actualizado = registroUsoJpaRepository.save(existente);
-
-        return registroUsoMapper.toResponse(actualizado);
-    }
-
-    @Transactional
     public void eliminarRegistroUso(Integer id) {
         RegistroUsoEntity existente = registroUsoJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Registro de uso no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Registro de uso no encontrado con ID: " + id));
 
         EquipoEntity equipo = existente.getEquipo();
 

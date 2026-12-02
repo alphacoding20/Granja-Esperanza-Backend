@@ -5,6 +5,7 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.admin
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.admin.model.entity.AdminUsuarioEntity;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.admin.model.mapper.AdminUsuarioMapper;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.admin.repository.AdminUsuarioJpaRepository;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.shared.exception.RecursoNoEncontradoException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -38,7 +39,7 @@ public class AdminUsuarioService {
 
     public AdminUsuarioResponse consultarAdminUsuario(Integer id) {
         AdminUsuarioEntity entity = adminUsuarioJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Administrador no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Administrador no encontrado con ID: " + id));
         return adminUsuarioMapper.toResponse(entity);
     }
 
@@ -51,7 +52,7 @@ public class AdminUsuarioService {
     @Transactional
     public AdminUsuarioResponse actualizarAdminUsuario(Integer id, AdminUsuarioRequest request) {
         AdminUsuarioEntity existente = adminUsuarioJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Administrador no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Administrador no encontrado con ID: " + id));
 
         String usuarioNormalizado = normalizarUsuario(request.usuario());
 
@@ -74,7 +75,7 @@ public class AdminUsuarioService {
     @Transactional
     public void eliminarAdminUsuario(Integer id) {
         AdminUsuarioEntity existente = adminUsuarioJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Administrador no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Administrador no encontrado con ID: " + id));
         adminUsuarioJpaRepository.delete(existente);
     }
 

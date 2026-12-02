@@ -5,6 +5,7 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prest
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.model.entity.HerramientaEntity;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.model.mapper.HerramientaMapper;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.HerramientaJpaRepository;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.shared.exception.RecursoNoEncontradoException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,7 @@ public class HerramientaService {
         HerramientaEntity entity = herramientaMapper.toEntity(request);
 
         if (entity.getCantidad() == null || entity.getCantidad() < 0) {
-            throw new RuntimeException("La cantidad inicial no puede ser negativa");
+            throw new IllegalArgumentException("La cantidad inicial no puede ser negativa");
         }
 
         entity.setDisponibles(entity.getCantidad());
@@ -34,7 +35,7 @@ public class HerramientaService {
 
     public HerramientaResponse consultarHerramienta(Integer id) {
         HerramientaEntity entity = herramientaJpaRepository.findByIdAndActivoTrue(id)
-                .orElseThrow(() -> new RuntimeException("Herramienta no encontrada con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Herramienta no encontrada con ID: " + id));
         return herramientaMapper.toResponse(entity);
     }
 
@@ -54,7 +55,7 @@ public class HerramientaService {
     @Transactional
     public HerramientaResponse actualizarHerramienta(Integer id, HerramientaRequest request) {
         HerramientaEntity existente = herramientaJpaRepository.findByIdAndActivoTrue(id)
-                .orElseThrow(() -> new RuntimeException("Herramienta no encontrada con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Herramienta no encontrada con ID: " + id));
 
         int cantidadAnterior = existente.getCantidad();
         int disponiblesAnterior = existente.getDisponibles();
@@ -82,7 +83,7 @@ public class HerramientaService {
 
     public void eliminarHerramienta(Integer id) {
         HerramientaEntity existente = herramientaJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tipo de herramienta no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Tipo de herramienta no encontrado con ID: " + id));
 
         existente.setActivo(false);
         herramientaJpaRepository.save(existente);

@@ -8,6 +8,7 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equip
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.mapper.MantenimientoMapper;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.repository.EquipoJpaRepository;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.repository.MantenimientoJpaRepository;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.shared.exception.RecursoNoEncontradoException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +31,7 @@ public class MantenimientoService {
     @Transactional
     public MantenimientoResponse crearMantenimiento(MantenimientoRequest request) {
         EquipoEntity equipo = equipoJpaRepository.findById(request.idEquipo())
-                .orElseThrow(() -> new RuntimeException("Equipo no encontrado con ID: " + request.idEquipo()));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Equipo no encontrado con ID: " + request.idEquipo()));
 
         MantenimientoEntity mantenimiento = mantenimientoMapper.toEntity(request);
         mantenimiento.setEquipo(equipo);
@@ -55,7 +56,7 @@ public class MantenimientoService {
     @Transactional(readOnly = true)
     public MantenimientoResponse consultarMantenimiento(Integer id) {
         MantenimientoEntity mantenimiento = mantenimientoJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Mantenimiento no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Mantenimiento no encontrado con ID: " + id));
         return mantenimientoMapper.toResponse(mantenimiento);
     }
 
@@ -95,10 +96,10 @@ public class MantenimientoService {
     @Transactional
     public MantenimientoResponse actualizarMantenimiento(Integer id, MantenimientoRequest request) {
         MantenimientoEntity existente = mantenimientoJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Mantenimiento no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Mantenimiento no encontrado con ID: " + id));
 
         EquipoEntity equipo = equipoJpaRepository.findById(request.idEquipo())
-                .orElseThrow(() -> new RuntimeException("Equipo no encontrado con ID: " + request.idEquipo()));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Equipo no encontrado con ID: " + request.idEquipo()));
 
         mantenimientoMapper.updateEntityFromRequest(request, existente);
         existente.setEquipo(equipo);
@@ -110,7 +111,7 @@ public class MantenimientoService {
     @Transactional
     public void eliminarMantenimiento(Integer id) {
         MantenimientoEntity existente = mantenimientoJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Mantenimiento no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Mantenimiento no encontrado con ID: " + id));
         mantenimientoJpaRepository.delete(existente);
     }
 

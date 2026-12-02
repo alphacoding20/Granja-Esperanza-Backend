@@ -64,14 +64,6 @@ public class RegistroUsoController {
         return ResponseEntity.ok(registroUsoService.obtenerTodosLosRegistrosUso());
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<RegistroUsoResponse> actualizarRegistroUso(
-            @PathVariable Integer id,
-            @RequestBody @Valid RegistroUsoManualRequest request) {
-        RegistroUsoResponse response = registroUsoService.actualizarRegistroUso(id, request);
-        return ResponseEntity.ok(response);
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarRegistroUso(@PathVariable Integer id) {
         registroUsoService.eliminarRegistroUso(id);

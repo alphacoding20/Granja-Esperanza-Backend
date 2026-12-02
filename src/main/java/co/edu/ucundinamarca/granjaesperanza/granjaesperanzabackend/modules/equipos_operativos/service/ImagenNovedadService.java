@@ -7,6 +7,7 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equip
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.mapper.ImagenNovedadMapper;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.repository.ImagenNovedadJpaRepository;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.repository.NovedadJpaRepository;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.shared.exception.RecursoNoEncontradoException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +26,7 @@ public class ImagenNovedadService {
     @Transactional
     public ImagenNovedadResponse crearImagen(ImagenNovedadRequest request) {
         NovedadEntity novedad = novedadJpaRepository.findById(request.idNovedad())
-                .orElseThrow(() -> new RuntimeException("Novedad no encontrada con ID: " + request.idNovedad()));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Novedad no encontrada con ID: " + request.idNovedad()));
 
         ImagenNovedadEntity entity = imagenNovedadMapper.toEntity(request);
         entity.setNovedad(novedad);
@@ -36,7 +37,7 @@ public class ImagenNovedadService {
 
     public ImagenNovedadResponse consultarImagen(Integer id) {
         ImagenNovedadEntity entity = imagenNovedadJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Imagen de novedad no encontrada con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Imagen de novedad no encontrada con ID: " + id));
         return imagenNovedadMapper.toResponse(entity);
     }
 
@@ -49,11 +50,11 @@ public class ImagenNovedadService {
     @Transactional
     public ImagenNovedadResponse actualizarImagen(Integer id, ImagenNovedadRequest request) {
         ImagenNovedadEntity existente = imagenNovedadJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Imagen de novedad no encontrada con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Imagen de novedad no encontrada con ID: " + id));
 
         if (!existente.getNovedad().getId().equals(request.idNovedad())) {
             NovedadEntity nuevaNovedad = novedadJpaRepository.findById(request.idNovedad())
-                    .orElseThrow(() -> new RuntimeException("Novedad no encontrada con ID: " + request.idNovedad()));
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Novedad no encontrada con ID: " + request.idNovedad()));
             existente.setNovedad(nuevaNovedad);
         }
 
@@ -66,7 +67,7 @@ public class ImagenNovedadService {
     @Transactional
     public void eliminarImagen(Integer id) {
         ImagenNovedadEntity existente = imagenNovedadJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Imagen de novedad no encontrada con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Imagen de novedad no encontrada con ID: " + id));
         imagenNovedadJpaRepository.delete(existente);
     }
 }

@@ -82,28 +82,6 @@ public class RegistroUsoMapper {
         );
     }
 
-    public void updateEntityFromRequest(RegistroUsoManualRequest request, RegistroUsoEntity entity) {
-        if (entity == null || request == null) {
-            return;
-        }
-
-        TrabajadorEntity trabajador = new TrabajadorEntity();
-        trabajador.setId(request.idTrabajador());
-
-        EquipoEntity equipo = new EquipoEntity();
-        equipo.setId(request.idEquipo());
-
-        entity.setTrabajador(trabajador);
-        entity.setEquipo(equipo);
-        entity.setAccesorio(request.accesorio());
-        entity.setFecha(request.fecha() != null ? request.fecha() : entity.getFecha());
-        entity.setLugarUso(request.lugarUso());
-        entity.setHoraInicio(request.horaInicio());
-        entity.setHoraFin(request.horaFin());
-        entity.setHorasInactivo(request.horasInactivo());
-        entity.setUsoCombustible(request.usoCombustible());
-    }
-
     public void updateEntityFromDevolucion(DevolucionEquipoRequest request, RegistroUsoEntity entity) {
         if (request == null || entity == null) {
             return;

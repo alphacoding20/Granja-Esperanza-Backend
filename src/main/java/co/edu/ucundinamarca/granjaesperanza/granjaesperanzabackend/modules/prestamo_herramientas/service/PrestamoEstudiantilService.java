@@ -13,6 +13,7 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prest
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.NovedadPrestamoJpaRepository;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.PrestamoEstudiantilJpaRepository;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.HerramientaJpaRepository;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.shared.exception.RecursoNoEncontradoException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,7 +88,7 @@ public class PrestamoEstudiantilService {
     @Transactional
     public PrestamoEstudiantilResponse procesarDevolucion(Integer idPrestamo, DevolucionPrestamoRequest request) {
         PrestamoEstudiantilEntity prestamo = prestamoEstudiantilJpaRepository.findById(idPrestamo)
-                .orElseThrow(() -> new RuntimeException("Préstamo estudiantil no encontrado con ID: " + idPrestamo));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Préstamo estudiantil no encontrado con ID: " + idPrestamo));
 
         if (Boolean.TRUE.equals(prestamo.getDevuelto())) {
             throw new RuntimeException("El préstamo ya se encuentra cerrado/devuelto");
@@ -95,7 +96,7 @@ public class PrestamoEstudiantilService {
 
         for (DevolucionPrestamoRequest.ItemDevolucionRequest itemReq : request.items()) {
             DetallePrestamoEntity detalle = detallePrestamoJpaRepository.findById(itemReq.idDetallePrestamo())
-                    .orElseThrow(() -> new RuntimeException("Detalle de préstamo no encontrado con ID: " + itemReq.idDetallePrestamo()));
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Detalle de préstamo no encontrado con ID: " + itemReq.idDetallePrestamo()));
 
             if (!detalle.getPrestamoEstudiantil().getId().equals(prestamo.getId())) {
                 throw new RuntimeException("El detalle " + itemReq.idDetallePrestamo() + " no pertenece al préstamo " + idPrestamo);
@@ -183,7 +184,7 @@ public class PrestamoEstudiantilService {
 
     public PrestamoEstudiantilResponse consultarPrestamoEstudiantil(Integer id) {
         PrestamoEstudiantilEntity entity = prestamoEstudiantilJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Préstamo estudiantil no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Préstamo estudiantil no encontrado con ID: " + id));
         return prestamoEstudiantilMapper.toResponse(entity);
     }
 
@@ -245,7 +246,7 @@ public class PrestamoEstudiantilService {
     @Transactional
     public void eliminarPrestamoEstudiantil(Integer id) {
         PrestamoEstudiantilEntity existente = prestamoEstudiantilJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Préstamo estudiantil no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Préstamo estudiantil no encontrado con ID: " + id));
 
         detallePrestamoJpaRepository.deleteByPrestamoEstudiantilId(id);
         prestamoEstudiantilJpaRepository.delete(existente);
