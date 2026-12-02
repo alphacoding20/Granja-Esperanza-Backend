@@ -6,6 +6,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "registro_uso")
@@ -16,6 +17,8 @@ import java.time.LocalTime;
 @Builder
 
 public class RegistroUsoEntity {
+
+    private static final ZoneId ZONA_BOGOTA = ZoneId.of("America/Bogota");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,7 +38,7 @@ public class RegistroUsoEntity {
 
     @Column(name = "fecha", nullable = false)
     @Builder.Default
-    private LocalDate fecha = LocalDate.now();
+    private LocalDate fecha = LocalDate.now(ZONA_BOGOTA);
 
     @Column(name = "lugarUso", nullable = false)
     private String lugarUso;

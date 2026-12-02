@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 
 public record EquipoResponse (
         Integer id,
-        CategoriaResponse categoria,
+        CategoriaResponseResumen categoria,
         String nombre,
         String placa,
         String imagenUrl,

@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,6 +19,8 @@ import java.util.List;
 
 public class MantenimientoEntity {
 
+    private static final ZoneOffset ZONA_COLOMBIA = ZoneOffset.of("-05:00");
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
@@ -29,7 +32,7 @@ public class MantenimientoEntity {
 
     @Column(name = "fecha", nullable = false)
     @Builder.Default
-    private OffsetDateTime fecha = OffsetDateTime.now();
+    private OffsetDateTime fecha = OffsetDateTime.now(ZONA_COLOMBIA);
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo", nullable = false, length = 20)

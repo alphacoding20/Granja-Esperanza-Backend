@@ -7,16 +7,20 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equip
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.EquipoEntity;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.RegistroUsoEntity;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.TrabajadorEntity;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 
 @Component
 @RequiredArgsConstructor
 public class RegistroUsoMapper {
+
+    private static final ZoneId ZONA_BOGOTA = ZoneId.of("America/Bogota");
 
     private final TrabajadorMapper trabajadorMapper;
     private final EquipoMapper equipoMapper;
@@ -37,7 +41,7 @@ public class RegistroUsoMapper {
         entity.setTrabajador(trabajador);
         entity.setEquipo(equipo);
         entity.setAccesorio(request.accesorio());
-        entity.setFecha(request.fecha() != null ? request.fecha() : LocalDate.now());
+        entity.setFecha(request.fecha() != null ? request.fecha() : LocalDate.now(ZONA_BOGOTA));
         entity.setLugarUso(request.lugarUso());
         entity.setHoraInicio(request.horaInicio());
         entity.setHoraFin(request.horaFin());
@@ -55,8 +59,8 @@ public class RegistroUsoMapper {
         RegistroUsoEntity entity = new RegistroUsoEntity();
         entity.setAccesorio(request.accesorio());
         entity.setLugarUso(request.lugarUso());
-        entity.setFecha(LocalDate.now());
-        entity.setHoraInicio(LocalTime.now());
+        entity.setFecha(LocalDate.now(ZONA_BOGOTA));
+        entity.setHoraInicio(LocalTime.now(ZONA_BOGOTA));
 
         return entity;
     }
@@ -68,8 +72,8 @@ public class RegistroUsoMapper {
 
         return new RegistroUsoResponse(
                 entity.getId(),
-                trabajadorMapper.toResponse(entity.getTrabajador()),
-                equipoMapper.toResponse(entity.getEquipo()),
+                trabajadorMapper.toResponseResumen(entity.getTrabajador()),
+                equipoMapper.toResponseResumen(entity.getEquipo()),
                 entity.getAccesorio(),
                 entity.getFecha(),
                 entity.getLugarUso(),
@@ -78,7 +82,7 @@ public class RegistroUsoMapper {
                 entity.getHorasInactivo(),
                 entity.getUsoCombustible(),
                 entity.getTotalHoras(),
-                novedadMapper.toResponse(entity.getNovedad())
+                novedadMapper.toResponseResumen(entity.getNovedad())
         );
     }
 
@@ -87,7 +91,7 @@ public class RegistroUsoMapper {
             return;
         }
 
-        entity.setHoraFin(LocalTime.now());
+        entity.setHoraFin(LocalTime.now(ZONA_BOGOTA));
 
         BigDecimal horasInactivo = request.horasInactivo() != null
                 ? request.horasInactivo()

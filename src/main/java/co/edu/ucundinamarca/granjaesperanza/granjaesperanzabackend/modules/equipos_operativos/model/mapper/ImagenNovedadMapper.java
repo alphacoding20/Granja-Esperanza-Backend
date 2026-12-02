@@ -2,6 +2,7 @@ package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equi
 
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.ImagenNovedadRequest;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.ImagenNovedadResponse;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.ImagenNovedadResponseResumen;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.ImagenNovedadEntity;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.NovedadEntity;
 import org.springframework.stereotype.Component;
@@ -34,6 +35,17 @@ public class ImagenNovedadMapper {
         return new ImagenNovedadResponse(
                 entity.getId(),
                 entity.getNovedad() != null ? entity.getNovedad().getId() : null,
+                entity.getUrl()
+        );
+    }
+
+    public ImagenNovedadResponseResumen toResponseResumen(ImagenNovedadEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        return new ImagenNovedadResponseResumen(
+                entity.getId(),
                 entity.getUrl()
         );
     }

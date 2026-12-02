@@ -9,5 +9,5 @@ public record NovedadResponse (
         Integer id,
         Integer idRegistroUso,
         String descripcion,
-        List<ImagenNovedadResponse> imagenes
+        List<ImagenNovedadResponseResumen> imagenes
 ){}

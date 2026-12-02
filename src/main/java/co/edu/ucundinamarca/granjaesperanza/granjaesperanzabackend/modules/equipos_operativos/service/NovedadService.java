@@ -12,6 +12,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -47,6 +48,37 @@ public class NovedadService {
 
     public List<NovedadResponse> obtenerTodasLasNovedades() {
         return novedadJpaRepository.findAll().stream()
+                .map(novedadMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<NovedadResponse> buscarPorFecha(LocalDate fecha) {
+        if (fecha == null) {
+            throw new IllegalArgumentException("La fecha es obligatoria.");
+        }
+
+        return novedadJpaRepository.findAll().stream()
+                .filter(n -> n.getRegistroUso() != null && fecha.equals(n.getRegistroUso().getFecha()))
+                .map(novedadMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<NovedadResponse> buscarPorRangoDeFechas(LocalDate fechaInicio, LocalDate fechaFin) {
+        if (fechaInicio == null || fechaFin == null) {
+            throw new IllegalArgumentException("Las fechas de inicio y fin son obligatorias.");
+        }
+        if (fechaFin.isBefore(fechaInicio)) {
+            throw new IllegalArgumentException("La fecha fin no puede ser anterior a la fecha inicio.");
+        }
+
+        return novedadJpaRepository.findAll().stream()
+                .filter(n -> {
+                    if (n.getRegistroUso() == null || n.getRegistroUso().getFecha() == null) {
+                        return false;
+                    }
+                    LocalDate fechaRegistro = n.getRegistroUso().getFecha();
+                    return !fechaRegistro.isBefore(fechaInicio) && !fechaRegistro.isAfter(fechaFin);
+                })
                 .map(novedadMapper::toResponse)
                 .collect(Collectors.toList());
     }

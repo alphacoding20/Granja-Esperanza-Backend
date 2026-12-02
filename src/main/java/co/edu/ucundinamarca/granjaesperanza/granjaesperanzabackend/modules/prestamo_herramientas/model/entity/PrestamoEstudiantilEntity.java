@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,7 +28,7 @@ public class PrestamoEstudiantilEntity {
 
     @Column(name = "fecha_prestamo", nullable = false)
     @Builder.Default
-    private OffsetDateTime fechaPrestamo = OffsetDateTime.now();
+    private OffsetDateTime fechaPrestamo = OffsetDateTime.now(ZoneOffset.of("-05:00"));
 
     @Column(name = "devuelto", nullable = false)
     @Builder.Default

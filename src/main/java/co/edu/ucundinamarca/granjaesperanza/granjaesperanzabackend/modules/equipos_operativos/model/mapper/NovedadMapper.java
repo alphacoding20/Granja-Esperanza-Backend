@@ -1,8 +1,6 @@
 package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.mapper;
 
-import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.ImagenNovedadResponse;
-import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.NovedadRequest;
-import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.NovedadResponse;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.*;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.NovedadEntity;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.RegistroUsoEntity;
 import lombok.RequiredArgsConstructor;
@@ -40,15 +38,33 @@ public class NovedadMapper {
             return null;
         }
 
-        List<ImagenNovedadResponse> imagenesResponse = entity.getImagenes() != null
+        List<ImagenNovedadResponseResumen> imagenesResponse = entity.getImagenes() != null
                 ? entity.getImagenes().stream()
-                .map(imagenNovedadMapper::toResponse)
+                .map(imagenNovedadMapper::toResponseResumen)
                 .collect(Collectors.toList())
                 : Collections.emptyList();
 
         return new NovedadResponse(
                 entity.getId(),
                 entity.getRegistroUso() != null ? entity.getRegistroUso().getId() : null,
+                entity.getDescripcion(),
+                imagenesResponse
+        );
+    }
+
+    public NovedadResponseResumen toResponseResumen(NovedadEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        List<ImagenNovedadResponseResumen> imagenesResponse = entity.getImagenes() != null
+                ? entity.getImagenes().stream()
+                .map(imagenNovedadMapper::toResponseResumen)
+                .collect(Collectors.toList())
+                : Collections.emptyList();
+
+        return new NovedadResponseResumen(
+                entity.getId(),
                 entity.getDescripcion(),
                 imagenesResponse
         );

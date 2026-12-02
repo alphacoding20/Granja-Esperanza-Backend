@@ -9,10 +9,10 @@ import java.util.List;
 
 public record MantenimientoResponse (
         Integer id,
-        EquipoResponse equipo,
+        EquipoResponseResumen equipo,
         OffsetDateTime fecha,
         TipoMantenimiento tipo,
         String descripcion,
         BigDecimal horasAlMantenimiento,
-        List<ImagenMantenimientoResponse> imagenes
+        List<ImagenMantenimientoResponseResumen> imagenes
 ){}

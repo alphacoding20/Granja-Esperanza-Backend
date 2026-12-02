@@ -2,6 +2,7 @@ package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equi
 
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.EquipoRequest;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.EquipoResponse;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.EquipoResponseResumen;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.CategoriaEntity;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.EquipoEntity;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +43,7 @@ public class EquipoMapper {
 
         return new EquipoResponse(
                 entity.getId(),
-                categoriaMapper.toResponse(entity.getCategoria()),
+                categoriaMapper.toResponseResumen(entity.getCategoria()),
                 entity.getNombre(),
                 entity.getPlaca(),
                 entity.getImagenUrl(),
@@ -51,6 +52,20 @@ public class EquipoMapper {
                 entity.getHorasAcumuladas(),
                 entity.getHorasTotales(),
                 entity.getUmbralMantenimiento()
+        );
+    }
+
+    public EquipoResponseResumen toResponseResumen(EquipoEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        Integer idCategoria = entity.getCategoria() != null ? entity.getCategoria().getId() : null;
+
+        return new EquipoResponseResumen(
+                entity.getId(),
+                entity.getNombre(),
+                entity.getPlaca()
         );
     }
 

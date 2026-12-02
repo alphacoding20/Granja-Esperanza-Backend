@@ -2,6 +2,7 @@ package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equi
 
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.CategoriaRequest;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.CategoriaResponse;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.CategoriaResponseResumen;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.CategoriaEntity;
 import org.springframework.stereotype.Component;
 
@@ -26,6 +27,14 @@ public class CategoriaMapper {
         }
 
         return new CategoriaResponse(entity.getId(), entity.getNombre(), entity.getActivo());
+    }
+
+    public CategoriaResponseResumen toResponseResumen(CategoriaEntity entity) {
+        if(entity == null) {
+            return null;
+        }
+
+        return new CategoriaResponseResumen(entity.getId(), entity.getNombre());
     }
 
     public void updateEntityFromRequest(CategoriaRequest request, CategoriaEntity entity) {

@@ -1,6 +1,7 @@
 package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.mapper;
 
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.ImagenMantenimientoResponse;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.ImagenMantenimientoResponseResumen;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.MantenimientoRequest;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.MantenimientoResponse;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.MantenimientoEntity;
@@ -17,6 +18,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MantenimientoMapper {
 
+    private static final ZoneOffset ZONA_COLOMBIA = ZoneOffset.of("-05:00");
+
     private final EquipoMapper equipoMapper;
     private final ImagenMantenimientoMapper imagenMantenimientoMapper;
 
@@ -26,7 +29,9 @@ public class MantenimientoMapper {
         }
 
         MantenimientoEntity entity = new MantenimientoEntity();
-        entity.setFecha(request.fecha() != null ? request.fecha() : OffsetDateTime.now());
+        entity.setFecha(request.fecha() != null
+                ? request.fecha().withOffsetSameInstant(ZONA_COLOMBIA)
+                : OffsetDateTime.now(ZONA_COLOMBIA));
         entity.setTipo(request.tipo());
         entity.setDescripcion(request.descripcion());
         entity.setHorasAlMantenimiento(
@@ -43,20 +48,24 @@ public class MantenimientoMapper {
             return null;
         }
 
-        List<ImagenMantenimientoResponse> imagenesResponse = new ArrayList<>();
+        List<ImagenMantenimientoResponseResumen> imagenesResponse = new ArrayList<>();
         if (entity.getImagenes() != null) {
             for (var imagen : entity.getImagenes()) {
-                ImagenMantenimientoResponse response = imagenMantenimientoMapper.toResponse(imagen);
+                ImagenMantenimientoResponseResumen response = imagenMantenimientoMapper.toResponseResumen(imagen);
                 if (response != null) {
                     imagenesResponse.add(response);
                 }
             }
         }
 
+        OffsetDateTime fechaCol = entity.getFecha() != null
+                ? entity.getFecha().withOffsetSameInstant(ZONA_COLOMBIA)
+                : null;
+
         return new MantenimientoResponse(
                 entity.getId(),
-                equipoMapper.toResponse(entity.getEquipo()),
-                entity.getFecha().withOffsetSameInstant(ZoneOffset.ofHours(-5)),
+                equipoMapper.toResponseResumen(entity.getEquipo()),
+                fechaCol,
                 entity.getTipo(),
                 entity.getDescripcion(),
                 entity.getHorasAlMantenimiento(),
@@ -69,7 +78,9 @@ public class MantenimientoMapper {
             return;
         }
 
-        entity.setFecha(request.fecha() != null ? request.fecha() : entity.getFecha());
+        if (request.fecha() != null) {
+            entity.setFecha(request.fecha().withOffsetSameInstant(ZONA_COLOMBIA));
+        }
         entity.setTipo(request.tipo());
         entity.setDescripcion(request.descripcion());
         entity.setHorasAlMantenimiento(

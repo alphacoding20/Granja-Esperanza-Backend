@@ -9,8 +9,8 @@ import java.time.LocalTime;
 
 public record RegistroUsoResponse (
         Integer id,
-        TrabajadorResponse trabajador,
-        EquipoResponse equipo,
+        TrabajadorResponseResumen trabajador,
+        EquipoResponseResumen equipo,
         String accesorio,
         LocalDate fecha,
         String lugarUso,
@@ -19,5 +19,5 @@ public record RegistroUsoResponse (
         BigDecimal horasInactivo,
         BigDecimal usoCombustible,
         BigDecimal totalHoras,
-        NovedadResponse novedad
+        NovedadResponseResumen novedad
 ){}

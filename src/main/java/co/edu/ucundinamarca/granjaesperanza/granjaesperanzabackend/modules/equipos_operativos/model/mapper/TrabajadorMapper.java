@@ -2,6 +2,7 @@ package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equi
 
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.TrabajadorRequest;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.TrabajadorResponse;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.dto.TrabajadorResponseResumen;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.equipos_operativos.model.entity.TrabajadorEntity;
 import org.springframework.stereotype.Component;
 
@@ -32,6 +33,18 @@ public class TrabajadorMapper {
                 entity.getNombre(),
                 entity.getCedula(),
                 entity.getImagenUrl()
+        );
+    }
+
+    public TrabajadorResponseResumen toResponseResumen(TrabajadorEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        return new TrabajadorResponseResumen(
+                entity.getId(),
+                entity.getNombre(),
+                entity.getCedula()
         );
     }
 
