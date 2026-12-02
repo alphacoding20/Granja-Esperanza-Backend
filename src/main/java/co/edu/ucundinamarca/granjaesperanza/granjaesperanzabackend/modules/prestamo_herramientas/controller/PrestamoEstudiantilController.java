@@ -46,9 +46,10 @@ public class PrestamoEstudiantilController {
             @RequestParam(required = false) String cedula,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin,
+            @RequestParam(required = false) Boolean soloActivos) {
         List<PrestamoEstudiantilResponse> response = prestamoEstudiantilService
-                .obtenerTodosLosPrestamosEstudiantiles(cedula, fecha, fechaInicio, fechaFin);
+                .obtenerTodosLosPrestamosEstudiantiles(cedula, fecha, fechaInicio, fechaFin, soloActivos);
         return ResponseEntity.ok(response);
     }
 

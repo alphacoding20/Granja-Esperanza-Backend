@@ -16,23 +16,29 @@ import java.util.List;
 @RequiredArgsConstructor
 public class HerramientaController {
 
-    private final HerramientaService tipoHerramientaService;
+    private final HerramientaService herramientaService;
 
     @PostMapping
     public ResponseEntity<HerramientaResponse> crearHerramienta(@RequestBody @Valid HerramientaRequest request) {
-        HerramientaResponse response = tipoHerramientaService.crearHerramienta(request);
+        HerramientaResponse response = herramientaService.crearHerramienta(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<HerramientaResponse> consultarHerramienta(@PathVariable Integer id) {
-        HerramientaResponse response = tipoHerramientaService.consultarHerramienta(id);
+        HerramientaResponse response = herramientaService.consultarHerramienta(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/buscar")
+    public ResponseEntity<List<HerramientaResponse>> buscarHerramientaPorNombre(@RequestParam String nombre) {
+        List<HerramientaResponse> response = herramientaService.buscarHerramientaPorNombre(nombre);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping
     public ResponseEntity<List<HerramientaResponse>> obtenerTodasLasHerramientas() {
-        List<HerramientaResponse> response = tipoHerramientaService.obtenerTodasLasHerramientas();
+        List<HerramientaResponse> response = herramientaService.obtenerTodasLasHerramientas();
         return ResponseEntity.ok(response);
     }
 
@@ -40,13 +46,13 @@ public class HerramientaController {
     public ResponseEntity<HerramientaResponse> actualizarHerramienta(
             @PathVariable Integer id,
             @RequestBody @Valid HerramientaRequest request) {
-        HerramientaResponse response = tipoHerramientaService.actualizarHerramienta(id, request);
+        HerramientaResponse response = herramientaService.actualizarHerramienta(id, request);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarHerramienta(@PathVariable Integer id) {
-        tipoHerramientaService.eliminarHerramienta(id);
+        herramientaService.eliminarHerramienta(id);
         return ResponseEntity.noContent().build();
     }
 }

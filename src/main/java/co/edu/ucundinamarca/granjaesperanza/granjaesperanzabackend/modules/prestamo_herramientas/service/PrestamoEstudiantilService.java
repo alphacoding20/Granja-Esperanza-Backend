@@ -12,7 +12,7 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prest
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.DetallePrestamoJpaRepository;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.NovedadPrestamoJpaRepository;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.PrestamoEstudiantilJpaRepository;
-import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.TipoHerramientaJpaRepository;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.HerramientaJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +30,7 @@ public class PrestamoEstudiantilService {
     private static final ZoneOffset ZONA_COLOMBIA = ZoneOffset.ofHours(-5);
 
     private final PrestamoEstudiantilJpaRepository prestamoEstudiantilJpaRepository;
-    private final TipoHerramientaJpaRepository tipoHerramientaJpaRepository;
+    private final HerramientaJpaRepository tipoHerramientaJpaRepository;
     private final DetallePrestamoJpaRepository detallePrestamoJpaRepository;
     private final NovedadPrestamoJpaRepository novedadPrestamoJpaRepository;
     private final PrestamoEstudiantilMapper prestamoEstudiantilMapper;
@@ -191,7 +191,8 @@ public class PrestamoEstudiantilService {
             String cedula,
             LocalDate fecha,
             LocalDate fechaInicio,
-            LocalDate fechaFin) {
+            LocalDate fechaFin,
+            Boolean soloActivos) {
 
         OffsetDateTime inicioRango = null;
         OffsetDateTime finRango = null;
@@ -211,9 +212,14 @@ public class PrestamoEstudiantilService {
         final OffsetDateTime desde = inicioRango;
         final OffsetDateTime hasta = finRango;
         final String cedulaLimpia = (cedula != null && !cedula.isBlank()) ? cedula.trim() : null;
+        final boolean filtrarSoloActivos = Boolean.TRUE.equals(soloActivos);
 
         return prestamoEstudiantilJpaRepository.findAll().stream()
                 .filter(p -> {
+                    if (filtrarSoloActivos && Boolean.TRUE.equals(p.getDevuelto())) {
+                        return false;
+                    }
+
                     if (cedulaLimpia != null && (p.getCedula() == null || !p.getCedula().equalsIgnoreCase(cedulaLimpia))) {
                         return false;
                     }

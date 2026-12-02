@@ -12,7 +12,5 @@ public record HerramientaRequest(
         @NotNull(message = "El tipo de herramienta es obligatorio")
         TipoHerramienta tipoHerramienta,
         @NotNull(message = "La cantidad es obligatoria")
-        Integer cantidad,
-        @NotNull(message = "El numero de herramientas disponibles es obligatorio")
-        Integer disponibles
+        Integer cantidad
 ) {}

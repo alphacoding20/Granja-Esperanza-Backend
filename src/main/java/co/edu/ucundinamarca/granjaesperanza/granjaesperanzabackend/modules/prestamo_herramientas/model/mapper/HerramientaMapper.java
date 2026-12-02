@@ -17,7 +17,6 @@ public class HerramientaMapper {
         entity.setNombre(request.nombre());
         entity.setTipo(request.tipoHerramienta());
         entity.setCantidad(request.cantidad());
-        entity.setDisponibles(request.disponibles());
 
         return entity;
     }
@@ -45,6 +44,5 @@ public class HerramientaMapper {
         entity.setNombre(request.nombre());
         entity.setTipo(request.tipoHerramienta());
         entity.setCantidad(request.cantidad());
-        entity.setDisponibles(request.disponibles());
     }
 }

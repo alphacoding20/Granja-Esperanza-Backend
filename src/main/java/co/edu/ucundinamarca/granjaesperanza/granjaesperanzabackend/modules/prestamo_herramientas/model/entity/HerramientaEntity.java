@@ -2,6 +2,7 @@ package co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.pres
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "herramienta")

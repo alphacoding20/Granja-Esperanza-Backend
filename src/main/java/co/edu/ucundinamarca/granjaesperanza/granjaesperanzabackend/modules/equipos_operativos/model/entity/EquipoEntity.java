@@ -13,7 +13,6 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@SQLRestriction("estado = 'ACTIVO'")
 
 public class EquipoEntity {
 

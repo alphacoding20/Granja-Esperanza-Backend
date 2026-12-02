@@ -4,6 +4,12 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prest
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Optional;
+
 @Repository
-public interface TipoHerramientaJpaRepository extends JpaRepository<HerramientaEntity, Integer> {
+public interface HerramientaJpaRepository extends JpaRepository<HerramientaEntity, Integer> {
+    List<HerramientaEntity> findAllByActivoTrue();
+    Optional<HerramientaEntity> findByIdAndActivoTrue(Integer id);
+    List<HerramientaEntity> findByNombreContainingIgnoreCaseAndActivoTrue(String nombre);
 }

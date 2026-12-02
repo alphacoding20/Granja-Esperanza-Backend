@@ -4,7 +4,8 @@ import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prest
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.model.dto.HerramientaResponse;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.model.entity.HerramientaEntity;
 import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.model.mapper.HerramientaMapper;
-import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.TipoHerramientaJpaRepository;
+import co.edu.ucundinamarca.granjaesperanza.granjaesperanzabackend.modules.prestamo_herramientas.repository.HerramientaJpaRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,42 +16,75 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class HerramientaService {
 
-    private final TipoHerramientaJpaRepository tipoHerramientaJpaRepository;
-    private final HerramientaMapper tipoHerramientaMapper;
+    private final HerramientaJpaRepository herramientaJpaRepository;
+    private final HerramientaMapper herramientaMapper;
 
     public HerramientaResponse crearHerramienta(HerramientaRequest request) {
-        HerramientaEntity entity = tipoHerramientaMapper.toEntity(request);
-        HerramientaEntity guardado = tipoHerramientaJpaRepository.save(entity);
-        return tipoHerramientaMapper.toResponse(guardado);
+        HerramientaEntity entity = herramientaMapper.toEntity(request);
+
+        if (entity.getCantidad() == null || entity.getCantidad() < 0) {
+            throw new RuntimeException("La cantidad inicial no puede ser negativa");
+        }
+
+        entity.setDisponibles(entity.getCantidad());
+
+        HerramientaEntity guardado = herramientaJpaRepository.save(entity);
+        return herramientaMapper.toResponse(guardado);
     }
 
     public HerramientaResponse consultarHerramienta(Integer id) {
-        HerramientaEntity entity = tipoHerramientaJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tipo de herramienta no encontrado con ID: " + id));
-        return tipoHerramientaMapper.toResponse(entity);
+        HerramientaEntity entity = herramientaJpaRepository.findByIdAndActivoTrue(id)
+                .orElseThrow(() -> new RuntimeException("Herramienta no encontrada con ID: " + id));
+        return herramientaMapper.toResponse(entity);
+    }
+
+    public List<HerramientaResponse> buscarHerramientaPorNombre(String nombre) {
+        String filtro = (nombre != null) ? nombre.trim() : "";
+        return herramientaJpaRepository.findByNombreContainingIgnoreCaseAndActivoTrue(filtro).stream()
+                .map(herramientaMapper::toResponse)
+                .toList();
     }
 
     public List<HerramientaResponse> obtenerTodasLasHerramientas() {
-        return tipoHerramientaJpaRepository.findAll().stream()
-                .map(tipoHerramientaMapper::toResponse)
-                .collect(Collectors.toList());
+        return herramientaJpaRepository.findAllByActivoTrue().stream()
+                .map(herramientaMapper::toResponse)
+                .toList();
     }
 
+    @Transactional
     public HerramientaResponse actualizarHerramienta(Integer id, HerramientaRequest request) {
-        HerramientaEntity existente = tipoHerramientaJpaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tipo de herramienta no encontrado con ID: " + id));
+        HerramientaEntity existente = herramientaJpaRepository.findByIdAndActivoTrue(id)
+                .orElseThrow(() -> new RuntimeException("Herramienta no encontrada con ID: " + id));
 
-        tipoHerramientaMapper.updateEntityFromRequest(request, existente);
-        HerramientaEntity actualizado = tipoHerramientaJpaRepository.save(existente);
+        int cantidadAnterior = existente.getCantidad();
+        int disponiblesAnterior = existente.getDisponibles();
+        int noDisponibles = cantidadAnterior - disponiblesAnterior;
 
-        return tipoHerramientaMapper.toResponse(actualizado);
+        herramientaMapper.updateEntityFromRequest(request, existente);
+
+        int nuevaCantidad = existente.getCantidad();
+        if (nuevaCantidad < 0) {
+            throw new RuntimeException("La cantidad total no puede ser negativa");
+        }
+        if (nuevaCantidad < noDisponibles) {
+            throw new RuntimeException(
+                    "No puedes reducir la cantidad a " + nuevaCantidad +
+                            " porque hay " + noDisponibles + " unidades actualmente no disponibles"
+            );
+        }
+
+        int delta = nuevaCantidad - cantidadAnterior;
+        existente.setDisponibles(disponiblesAnterior + delta);
+
+        HerramientaEntity actualizado = herramientaJpaRepository.save(existente);
+        return herramientaMapper.toResponse(actualizado);
     }
 
     public void eliminarHerramienta(Integer id) {
-        HerramientaEntity existente = tipoHerramientaJpaRepository.findById(id)
+        HerramientaEntity existente = herramientaJpaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Tipo de herramienta no encontrado con ID: " + id));
 
         existente.setActivo(false);
-        tipoHerramientaJpaRepository.save(existente);
+        herramientaJpaRepository.save(existente);
     }
 }

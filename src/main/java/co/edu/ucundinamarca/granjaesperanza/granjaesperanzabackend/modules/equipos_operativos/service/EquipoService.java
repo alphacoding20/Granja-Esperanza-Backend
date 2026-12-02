@@ -50,35 +50,32 @@ public class EquipoService {
     }
 
     public EquipoResponse buscarEquipoPorId(Integer idEquipo) {
-        EquipoEntity equipo = equipoJpaRepository.findById(idEquipo)
+        EquipoEntity equipo = equipoJpaRepository.findByIdAndEstado(idEquipo, EstadoEquipo.ACTIVO)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Equipo no encontrado con ID: " + idEquipo));
         return equipoMapper.toResponse(equipo);
     }
 
     public EquipoResponse buscarEquipoPorPlaca(String placa) {
-        EquipoEntity equipo = equipoJpaRepository.findByPlaca(placa)
+        EquipoEntity equipo = equipoJpaRepository.findByPlacaAndEstado(placa, EstadoEquipo.ACTIVO)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Equipo no encontrado con la placa: " + placa));
-
         return equipoMapper.toResponse(equipo);
     }
 
     public List<EquipoResponse> buscarEquipoPorNombre(String nombre) {
-        List<EquipoEntity> equipos = equipoJpaRepository.findByNombreContainingIgnoreCase(nombre);
-
-        return equipos.stream()
+        return equipoJpaRepository.findByNombreContainingIgnoreCaseAndEstado(nombre, EstadoEquipo.ACTIVO).stream()
                 .map(equipoMapper::toResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public List<EquipoResponse> obtenerTodosLosEquipos() {
-        return equipoJpaRepository.findAll().stream()
+        return equipoJpaRepository.findAllByEstado(EstadoEquipo.ACTIVO).stream()
                 .map(equipoMapper::toResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional
     public EquipoResponse actualizarEquipo(Integer idEquipo, EquipoRequest equipoRequest) {
-        EquipoEntity equipoExistente = equipoJpaRepository.findById(idEquipo)
+        EquipoEntity equipoExistente = equipoJpaRepository.findByIdAndEstado(idEquipo, EstadoEquipo.ACTIVO)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Equipo no encontrado con ID: " + idEquipo));
 
         CategoriaEntity categoria = categoriaJpaRepository.findById(equipoRequest.idCategoria())
