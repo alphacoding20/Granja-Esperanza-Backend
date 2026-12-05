@@ -1,6 +1,6 @@
 # Granja La Esperanza — Backend de Gestión de Maquinaria, Inventario y Préstamos
 
-API REST desarrollada como proyecto de grado para digitalizar y controlar las operaciones de maquinaria agrícola, mantenimiento preventivo, inventario y préstamos de herramientas en la granja **La Esperanza** de la Universidad de Cundinamarca.
+API REST desarrollada como proyecto de grado para digitalizar y controlar las operaciones de maquinaria agrícola, mantenimiento preventivo, inventario y préstamos de herramientas en la granja La Esperanza de la Universidad de Cundinamarca.
 
 ---
 
@@ -31,7 +31,7 @@ El proyecto está construido como un monolito modular bajo una **arquitectura po
 ## Stack Tecnológico
 
 * **Lenguaje y Framework:** Java 17+, Spring Boot, Spring Data JPA, Spring Security
-* **Gestor de dependencias:** Maven (`mvnw`)
+* **Gestor de dependencias:** Maven
 * **Base de datos:** PostgreSQL (alojada en Supabase)
 * **Calidad y Pruebas:** JUnit 5, Mockito, Postman
 * **Control de versiones:** Git, GitHub
